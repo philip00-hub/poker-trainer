@@ -2905,10 +2905,15 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
         renderHand();
       });
     } else {
-      nextRow.innerHTML = '<button class="next-btn" id="fhFinish" type="button">Voir le bilan de la main →</button>';
+      nextRow.innerHTML =
+        '<button class="next-btn secondary" id="fhFinish" type="button">Voir le bilan de la main</button>' +
+        '<button class="next-btn" id="fhNextHandDirect" type="button">Main suivante →</button>';
       document.getElementById("fhFinish").addEventListener("click", function(){
         state.handDone = true;
         renderHand();
+      });
+      document.getElementById("fhNextHandDirect").addEventListener("click", function(){
+        loadHand(state.handIdx + 1);
       });
     }
   }
@@ -3424,7 +3429,7 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
           if(bnh) bnh.click();
         } else if(state.streetAnswered !== null){
           e.preventDefault();
-          var bns = document.getElementById("fhNextStreet") || document.getElementById("fhFinishFold") || document.getElementById("fhFinish") || document.getElementById("fhNextHandDirect");
+          var bns = document.getElementById("fhNextStreet") || document.getElementById("fhFinishFold") || document.getElementById("fhNextHandDirect") || document.getElementById("fhFinish");
           if(bns) bns.click();
         }
       } else if(state.tab === "preflop" && state.pfAnswered !== null){
