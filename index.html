@@ -1291,6 +1291,18 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
 }
 .fh-explanation .fh-vfold-banner{margin-bottom:8px}
 #toggleHandOptions,.tab-short{display:none}
+.resume-btn{
+  align-self:flex-start;
+  min-height:44px;
+  padding:8px 14px;
+  border:1px solid var(--gold-d);
+  border-radius:10px;
+  background:var(--gold);
+  color:var(--ink);
+  font:700 .95rem var(--text);
+  cursor:pointer;
+}
+.resume-btn:hover{background:#FFD86B}
 
 @media (max-width:520px){
   .hands-compact{gap:6px;padding-top:max(8px,env(safe-area-inset-top,0px))}
@@ -1377,6 +1389,8 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     <button class="tab-btn" role="tab" aria-selected="false" data-tab="math" type="button" aria-label="Calcul mental"><span class="tab-long">🧮 Calcul mental</span><span class="tab-short">Calcul</span></button>
     <button class="tab-btn" role="tab" aria-selected="false" data-tab="quiz" type="button" aria-label="Quiz Bible"><span class="tab-long">📖 Quiz Bible</span><span class="tab-short">Quiz</span></button>
   </nav>
+
+  <button class="resume-btn" id="resumeExercise" type="button" hidden>Reprendre</button>
 
   <!-- ONGLET 1 : MAINS COMPLÈTES (24 MAINS · 4 ORBITES) -->
   <section class="panel active" id="panel-hands" role="tabpanel">
@@ -2300,6 +2314,169 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     quizAnswered: null
   };
 
+  var savedExercise = null;
+  var canSaveExercise = false;
+  var resumeButton = document.getElementById("resumeExercise");
+
+  var exerciseModes = {
+    hands: {label:"Mains complètes", filters:"#handFilters", filter:"handFilter", deck:"handList", index:"handIdx", answer:"streetAnswered", source:COMPLETE_HANDS, render:renderHand},
+    preflop: {label:"Preflop", filters:"#pfFilters", filter:"pfFilter", deck:"pfDeck", index:"pfIdx", answer:"pfAnswered", source:PREFLOP_SPOTS, render:renderPreflop},
+    math: {label:"Calcul mental", filters:"#mathFilters", filter:"mathFilter", answer:"mathAnswered", render:renderMath},
+    quiz: {label:"Quiz Bible", filters:"#quizFilters", filter:"quizFilter", deck:"quizDeck", index:"quizIdx", answer:"quizAnswered", source:QUIZ_QUESTIONS, render:renderQuiz}
+  };
+
+  function decisionSignature(mode, item){
+    // Une mise à jour des choix ou de leur verdict invalide l'ancienne reprise.
+    if(mode === "hands"){
+      return JSON.stringify(item.streets.map(function(street){
+        return [street.name, street.prompt, street.options.map(function(option){
+          return [option.label, getVerdict(option), Boolean(option.villainFold)];
+        })];
+      }));
+    }
+    return JSON.stringify([item.action || item.prompt, item.options, item.correct]);
+  }
+
+  function saveExercise(mode){
+    if(!canSaveExercise || state.tab !== mode) return;
+
+    var config = exerciseModes[mode];
+    var exercise = {mode:mode, filter:state[config.filter], answer:state[config.answer]};
+    if(mode === "math"){
+      exercise.question = state.mathCurrent;
+      exercise.count = state.mathCount;
+    } else {
+      var deck = state[config.deck];
+      var position = state[config.index];
+      if(deck[position]){
+        exercise.ids = deck.map(function(item){ return item.id; });
+        exercise.position = position;
+        exercise.signature = decisionSignature(mode, deck[position]);
+      } else {
+        exercise = null;
+      }
+    }
+    if(exercise && mode === "hands"){
+      exercise.street = state.streetIdx;
+      exercise.choices = state.handChoiceOrder;
+      exercise.history = state.handHistory.map(function(entry){ return entry.chosenIdx; });
+      exercise.done = state.handDone;
+      exercise.stoppedOnFold = state.handStoppedOnFold;
+    }
+
+    savedExercise = exercise;
+    resumeButton.hidden = true;
+    saveState();
+  }
+
+  function isOptionIndex(idx, options){
+    return Number.isInteger(idx) && idx >= 0 && idx < options.length;
+  }
+
+  function restoreExerciseState(exercise){
+    if(!exercise || !Object.prototype.hasOwnProperty.call(exerciseModes, exercise.mode)) return null;
+
+    var config = exerciseModes[exercise.mode];
+    var filters = document.querySelectorAll(config.filters + " .pill");
+    var knownFilter = Array.prototype.some.call(filters, function(pill){
+      return pill.getAttribute("data-f") === exercise.filter;
+    });
+    if(!knownFilter) return null;
+
+    var restored = {};
+    restored[config.filter] = exercise.filter;
+    restored[config.answer] = exercise.answer;
+    if(exercise.mode === "math"){
+      var question = exercise.question;
+      if(!question || typeof question.prompt !== "string" || !Array.isArray(question.kpis) ||
+         !Array.isArray(question.options) || !isOptionIndex(question.correct, question.options) ||
+         (exercise.answer !== null && !isOptionIndex(exercise.answer, question.options)) ||
+         !Number.isInteger(exercise.count) || exercise.count < 1) return null;
+      restored.mathCurrent = question;
+      restored.mathCount = exercise.count;
+      return restored;
+    }
+
+    if(!Array.isArray(exercise.ids) || !isOptionIndex(exercise.position, exercise.ids)) return null;
+    var deck = exercise.ids.map(function(id){
+      return config.source.find(function(item){ return item.id === id; });
+    });
+    if(deck.some(function(item){ return !item; })) return null;
+
+    var item = deck[exercise.position];
+    if(exercise.signature !== decisionSignature(exercise.mode, item)) return null;
+    restored[config.deck] = deck;
+    restored[config.index] = exercise.position;
+
+    if(exercise.mode === "hands"){
+      if(!isOptionIndex(exercise.street, item.streets) ||
+         !Array.isArray(exercise.choices) || exercise.choices.length !== item.streets.length ||
+         !Array.isArray(exercise.history)) return null;
+
+      var options = item.streets[exercise.street].options;
+      var answered = exercise.answer !== null;
+      if((answered && !isOptionIndex(exercise.answer, options)) ||
+         exercise.history.length !== exercise.street + (answered ? 1 : 0) ||
+         (answered && exercise.history[exercise.street] !== exercise.answer) ||
+         (exercise.done && !answered)) return null;
+
+      var validChoices = item.streets.every(function(street, idx){
+        var order = exercise.choices[idx];
+        return Array.isArray(order) && order.length === street.options.length &&
+          new Set(order).size === order.length && order.every(function(optionIdx){
+            return isOptionIndex(optionIdx, street.options);
+          });
+      });
+      var validHistory = exercise.history.every(function(optionIdx, idx){
+        return isOptionIndex(optionIdx, item.streets[idx].options);
+      });
+      if(!validChoices || !validHistory) return null;
+
+      restored.streetIdx = exercise.street;
+      restored.handChoiceOrder = exercise.choices;
+      restored.handHistory = exercise.history.map(function(optionIdx, streetIdx){
+        return {streetIdx:streetIdx, chosenIdx:optionIdx, verdict:getVerdict(item.streets[streetIdx].options[optionIdx])};
+      });
+      restored.handDone = exercise.done === true;
+      restored.handStoppedOnFold = exercise.stoppedOnFold === true;
+      restored.handEndedByVillainFold = answered ? (options[exercise.answer].villainFold || null) : null;
+    } else if(exercise.answer !== null && !isOptionIndex(exercise.answer, item.options)){
+      return null;
+    }
+    return restored;
+  }
+
+  function offerResume(){
+    var restored = restoreExerciseState(savedExercise);
+    if(!restored) return;
+    var exercise = savedExercise;
+    var config = exerciseModes[exercise.mode];
+    resumeButton.textContent = "Reprendre · " + config.label;
+    resumeButton.hidden = false;
+
+    resumeButton.addEventListener("click", function(){
+      resumeButton.hidden = true;
+      Object.assign(state, restored);
+      selectTab(exercise.mode);
+      selectFilterPill(config.filters, exercise.filter);
+      config.render();
+
+      if(exercise.mode === "hands"){
+        focusHandDecision();
+        var verdict = document.getElementById("fhVerdict");
+        if(verdict && exercise.answer !== null) verdict.focus({preventScroll:true});
+      } else {
+        var panel = document.getElementById("panel-" + exercise.mode);
+        var target = panel.querySelector(".feedback.show") || panel.querySelector(".spot-title, .action-box");
+        if(target){
+          target.tabIndex = -1;
+          target.focus({preventScroll:true});
+          target.scrollIntoView({block:"start", behavior:"instant"});
+        }
+      }
+    }, {once:true});
+  }
+
   function syncQuizErrors(){
     state.quizErrors = QUIZ_QUESTIONS.filter(function(q){
       return state.quizStatus[q.id] === "review";
@@ -2323,6 +2500,8 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
         return;
       }
       var saved = JSON.parse(raw);
+      if(!saved) return;
+      savedExercise = saved.exercise || null;
       if(typeof saved.score === "number") state.score = saved.score;
       if(typeof saved.total === "number") state.total = saved.total;
       if(typeof saved.streak === "number") state.streak = saved.streak;
@@ -2352,7 +2531,8 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
         handStatus: state.handStatus,
         pfStatus: state.pfStatus,
         quizStatus: state.quizStatus,
-        leakCounts: state.leakCounts
+        leakCounts: state.leakCounts,
+        exercise: savedExercise
       }));
     }catch(e){}
   }
@@ -2366,7 +2546,7 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     } else {
       state.streak = 0;
     }
-    saveState();
+    saveExercise(state.tab);
     updateHeader();
   }
 
@@ -2374,8 +2554,6 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     var key = String(leakNum);
     if(!LEAK_NAMES[leakNum]) return;
     state.leakCounts[key] = (state.leakCounts[key] || 0) + 1;
-    saveState();
-    updateLeakBar();
   }
 
   function getPlayedHandsCount(){
@@ -2540,8 +2718,6 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     if(!hand || !state.handHistory.length) return;
     var allBest = state.handHistory.every(function(item){ return item.verdict === "best"; });
     state.handStatus[hand.id] = allBest ? "mastered" : "review";
-    saveState();
-    updateHeader();
   }
 
   function renderHandStatusTag(handId){
@@ -2608,6 +2784,7 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     state.handFilter = filter;
     if(HANDS_MISSING){
       state.handList = [];
+      saveExercise("hands");
       renderHand();
       return;
     }
@@ -2624,6 +2801,7 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     if(state.handList.length){
       loadHand(0);
     } else {
+      saveExercise("hands");
       renderHand();
     }
   }
@@ -2645,6 +2823,7 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
   function advanceHandStreet(){
     state.streetIdx++;
     state.streetAnswered = null;
+    saveExercise("hands");
     renderHand();
     focusHandDecision();
   }
@@ -2665,6 +2844,7 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     state.handDone = false;
     state.handStoppedOnFold = false;
     state.handEndedByVillainFold = null;
+    saveExercise("hands");
     renderHand();
     if(moveFocus) focusHandDecision();
   }
@@ -2879,6 +3059,7 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     document.getElementById("fhCopy").addEventListener("click", function(e){
       copyText(buildFullHandAiPrompt(hand, state.handHistory, state.streetIdx, state.streetAnswered), e.currentTarget);
     });
+    if(state.streetAnswered !== null) showHandFeedback(hand, st, state.streetAnswered);
   }
 
   function answerHandStreet(idx){
@@ -2891,14 +3072,23 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
 
     var verdict = getVerdict(opt);
     var isBest = verdict === "best";
-    var isWarn = verdict === "warn";
-
     state.handHistory.push({ streetIdx: state.streetIdx, chosenIdx: idx, verdict: verdict });
-    recordResult(isBest);
+    if(opt.leak && !isBest) recordLeak(opt.leak);
 
-    if(opt.leak && !isBest){
-      recordLeak(opt.leak);
+    state.handEndedByVillainFold = opt.villainFold || null;
+    if(state.handEndedByVillainFold || state.streetIdx === hand.streets.length - 1){
+      finalizeHandStatus(hand);
     }
+    recordResult(isBest);
+    showHandFeedback(hand, st, idx);
+    document.getElementById("fhVerdict").focus({preventScroll:true});
+  }
+
+  function showHandFeedback(hand, st, idx){
+    var opt = st.options[idx];
+    var verdict = getVerdict(opt);
+    var isBest = verdict === "best";
+    var isWarn = verdict === "warn";
 
     /* Mise à jour visuelle des boutons */
     var bestIdx = 0;
@@ -2918,9 +3108,8 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     });
 
     /* Support complet de villainFold */
-    var vfold = opt.villainFold || null;
+    var vfold = state.handEndedByVillainFold;
     if(vfold){
-      state.handEndedByVillainFold = vfold;
       var vfSlot = document.getElementById("fhVfoldSlot");
       if(vfSlot){
         vfSlot.innerHTML =
@@ -2937,11 +3126,6 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     var hasNext = state.streetIdx < hand.streets.length - 1;
     var isGoodFold = Boolean(st.isGoodFold || st.goodFold);
     var foldNote = st.continueIfCall || st.foldNote || "";
-
-    /* Persistance du statut de la main dès la fin (dernière street ou villainFold) */
-    if(vfold || !hasNext){
-      finalizeHandStatus(hand);
-    }
 
     /* Mise à jour du fil d'Ariane + barre d'orbite + badge statut */
     var host = document.getElementById("handCard");
@@ -3002,6 +3186,7 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
         '<button class="next-btn" id="fhNextHandDirect" type="button">Main suivante →</button>';
       document.getElementById("fhFinish").addEventListener("click", function(){
         state.handDone = true;
+        saveExercise("hands");
         renderHand();
         focusHandDecision();
       });
@@ -3017,6 +3202,8 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
         state.handDone = true;
         state.handStoppedOnFold = true;
         finalizeHandStatus(hand);
+        saveExercise("hands");
+        updateHeader();
         renderHand();
         focusHandDecision();
       });
@@ -3032,6 +3219,7 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
         '<button class="next-btn" id="fhNextHandDirect" type="button">Main suivante →</button>';
       document.getElementById("fhFinish").addEventListener("click", function(){
         state.handDone = true;
+        saveExercise("hands");
         renderHand();
         focusHandDecision();
       });
@@ -3040,7 +3228,6 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
       });
     }
     answerBar.hidden = false;
-    verdictLabel.focus({preventScroll:true});
   }
 
   /* =========================================================
@@ -3052,6 +3239,7 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
       state.pfDeck = [];
       state.pfIdx = 0;
       state.pfAnswered = null;
+      saveExercise("preflop");
       renderPreflop();
       return;
     }
@@ -3068,6 +3256,7 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     state.pfDeck = shuffle(list);
     state.pfIdx = 0;
     state.pfAnswered = null;
+    saveExercise("preflop");
     renderPreflop();
   }
 
@@ -3159,8 +3348,10 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     document.getElementById("pfNext").addEventListener("click", function(){
       state.pfIdx++;
       state.pfAnswered = null;
+      saveExercise("preflop");
       renderPreflop();
     });
+    if(state.pfAnswered !== null) showPreflopFeedback(state.pfAnswered);
   }
 
   function answerPreflop(idx){
@@ -3170,6 +3361,12 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     var ok = idx === sp.correct;
     state.pfStatus[sp.id] = ok ? "ok" : "review";
     recordResult(ok);
+    showPreflopFeedback(idx);
+  }
+
+  function showPreflopFeedback(idx){
+    var sp = state.pfDeck[state.pfIdx];
+    var ok = idx === sp.correct;
 
     document.querySelectorAll("#pfChoices .choice-btn").forEach(function(b, i){
       b.disabled = true;
@@ -3208,6 +3405,7 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     state.mathCurrent = q;
     state.mathCount++;
     state.mathAnswered = null;
+    saveExercise("math");
     renderMath();
   }
 
@@ -3259,14 +3457,20 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     document.getElementById("mathNext").addEventListener("click", function(){
       nextMathQuestion();
     });
+    if(state.mathAnswered !== null) showMathFeedback(state.mathAnswered);
   }
 
   function answerMath(idx){
     if(state.mathAnswered !== null) return;
     var q = state.mathCurrent;
     state.mathAnswered = idx;
+    recordResult(idx === q.correct);
+    showMathFeedback(idx);
+  }
+
+  function showMathFeedback(idx){
+    var q = state.mathCurrent;
     var ok = idx === q.correct;
-    recordResult(ok);
 
     document.querySelectorAll("#mathChoices .choice-btn").forEach(function(b, i){
       b.disabled = true;
@@ -3295,6 +3499,7 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
       state.quizDeck = [];
       state.quizIdx = 0;
       state.quizAnswered = null;
+      saveExercise("quiz");
       renderQuiz();
       return;
     }
@@ -3311,6 +3516,7 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     state.quizDeck = shuffle(list);
     state.quizIdx = 0;
     state.quizAnswered = null;
+    saveExercise("quiz");
     renderQuiz();
   }
 
@@ -3406,8 +3612,10 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     document.getElementById("quizNext").addEventListener("click", function(){
       state.quizIdx++;
       state.quizAnswered = null;
+      saveExercise("quiz");
       renderQuiz();
     });
+    if(state.quizAnswered !== null) showQuizFeedback(state.quizAnswered);
   }
 
   function answerQuiz(idx){
@@ -3418,6 +3626,12 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     state.quizStatus[q.id] = ok ? "ok" : "review";
     syncQuizErrors();
     recordResult(ok);
+    showQuizFeedback(idx);
+  }
+
+  function showQuizFeedback(idx){
+    var q = state.quizDeck[state.quizIdx];
+    var ok = idx === q.correct;
 
     document.querySelectorAll("#quizChoices .choice-btn").forEach(function(b, i){
       b.disabled = true;
@@ -3454,19 +3668,23 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     setHandOptions(e.currentTarget.getAttribute("aria-expanded") === "false");
   });
 
+  function selectTab(tab){
+    state.tab = tab;
+    document.querySelector(".page").classList.toggle("hands-compact", tab === "hands");
+    document.querySelectorAll(".tab-btn").forEach(function(button){
+      var active = button.getAttribute("data-tab") === tab;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-selected", String(active));
+    });
+    document.querySelectorAll(".panel").forEach(function(panel){
+      panel.classList.toggle("active", panel.id === "panel-" + tab);
+    });
+  }
+
   document.querySelectorAll(".tab-btn").forEach(function(btn){
     btn.addEventListener("click", function(){
-      var tab = btn.getAttribute("data-tab");
-      state.tab = tab;
-      document.querySelector(".page").classList.toggle("hands-compact", tab === "hands");
-      document.querySelectorAll(".tab-btn").forEach(function(b){
-        var active = b.getAttribute("data-tab") === tab;
-        b.classList.toggle("active", active);
-        b.setAttribute("aria-selected", active ? "true" : "false");
-      });
-      document.querySelectorAll(".panel").forEach(function(p){
-        p.classList.toggle("active", p.id === "panel-" + tab);
-      });
+      selectTab(btn.getAttribute("data-tab"));
+      if(resumeButton.hidden) saveExercise(state.tab);
     });
   });
 
@@ -3511,7 +3729,7 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
 
   document.getElementById("btnReset").addEventListener("click", function(){
     if(typeof window.confirm === "function"){
-      var ok = window.confirm("Réinitialiser ton score, le suivi de tes 5 leaks et toute ta progression (mains, preflop, quiz) ?");
+      var ok = window.confirm("Réinitialiser ta progression, ton score, tes leaks et la reprise en cours ?");
       if(!ok) return;
     }
     state.score = 0;
@@ -3524,6 +3742,9 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     state.quizErrors = [];
     state.leakCounts = { "1":0, "2":0, "3":0, "4":0, "5":0 };
     state.mathCount = 0;
+    savedExercise = null;
+    resumeButton.hidden = true;
+    canSaveExercise = false;
     saveState();
     updateHeader();
     selectFilterPill("#handFilters", "all");
@@ -3533,6 +3754,7 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     nextMathQuestion(state.mathFilter);
     selectFilterPill("#quizFilters", "all");
     initQuizDeck("all");
+    canSaveExercise = true;
   });
 
   document.addEventListener("keydown", function(e){
@@ -3585,6 +3807,8 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
   initPreflopDeck("all");
   nextMathQuestion("all");
   initQuizDeck("all");
+  canSaveExercise = true;
+  offerResume();
 })();
 </script>
 </body>
