@@ -945,6 +945,27 @@ button.fh-orb-chip:hover{border-color:var(--gold);color:#fff}
   gap:6px;
 }
 
+.bible-section-link{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:1.6em;
+  margin-inline:2px;
+  color:var(--felt2);
+  font-weight:800;
+  text-underline-offset:2px;
+}
+.fh-sum-ref{color:var(--muted);font-size:.82rem}
+@media (max-width:520px){
+  .bible-section-link{
+    min-width:44px;
+    min-height:44px;
+    margin-inline:0;
+    border-radius:6px;
+    background:rgb(255 255 255 / .65);
+  }
+}
+
 /* Bandeau Vilain fold (victoire sans showdown) */
 .fh-vfold-banner{
   background:linear-gradient(135deg,#134B34 0%,#1F6B4A 65%,#2A7D56 100%);
@@ -1503,6 +1524,23 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
       .replace(/</g,"&lt;")
       .replace(/>/g,"&gt;")
       .replace(/"/g,"&quot;");
+  }
+
+  var BIBLE_POKER_URL = "https://codex-hub-8826.web.app/poker/";
+
+  function renderBibleReference(ref){
+    var text = escHtml(ref || "");
+    // Les notes « à valider Ch. 5 » restent du texte sans numéro de section explicite.
+    return "📖 " + text.replace(
+      /(\bCh\.\s*([0-9A-Z]+)\b(?:\s*·\s*[^,·()]+)?\s*,\s*(?:sections?|secs?\.?)\s*)(\d+(?:\s*(?:,|et|&amp;)\s*\d+)*)/gi,
+      function(match, prefix, chapter, numbers){
+        return prefix + numbers.replace(/\d+/g, function(section){
+          var target = BIBLE_POKER_URL + "#c" + chapter.toUpperCase() + "-s" + section;
+          return '<a class="bible-section-link" href="' + target + '" target="_blank" rel="noopener" ' +
+            'aria-label="Bible de poker, chapitre ' + chapter + ', section ' + section + ' (nouvel onglet)">' + section + '</a>';
+        });
+      }
+    );
   }
 
   function fmtText(raw){
@@ -2950,9 +2988,9 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
           '<div class="fh-sum-item">' +
             '<div class="fh-sum-top">' +
               '<span>' + icon + ' ' + escHtml(st.name) + ' — ' + fmtText(chosen.label) + '</span>' +
-              '<span style="font-size:.76rem;color:var(--muted)">' + escHtml(chosen.ref) + '</span>' +
             '</div>' +
             (h.verdict !== "best" ? '<div class="fh-sum-best">Ligne Bible : ' + fmtText(best.label) + '</div>' : '') +
+            '<div class="fh-sum-ref">' + renderBibleReference(chosen.ref) + '</div>' +
           '</div>'
         );
       }).join("");
@@ -3175,7 +3213,7 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
         '<div class="fh-part p-why"><span class="fh-part-h">📖 Pourquoi</span>' + fmtText(opt.pourquoi) + '</div>' +
       '</div>' +
       branchNote +
-      '<div class="fb-ref"><span>📖 ' + escHtml(opt.ref) + '</span><span>Street ' + (state.streetIdx + 1) + ' / ' + hand.streets.length + '</span></div>';
+      '<div class="fb-ref"><span>' + renderBibleReference(opt.ref) + '</span><span>Street ' + (state.streetIdx + 1) + ' / ' + hand.streets.length + '</span></div>';
 
     /* Boutons de suite intelligents */
     var nextRow = document.getElementById("fhNextRow");
@@ -3382,7 +3420,7 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
       '<div class="fb-head">' + (ok ? '✅ Bonne décision !' : '❌ La chart dit : ' + escHtml(sp.options[sp.correct])) + '</div>' +
       '<p class="fb-body">' + fmtText(sp.rule) + '</p>' +
       (nuanceText ? '<div class="fb-nuance"><strong>Nuance micros / live :</strong> ' + fmtText(nuanceText) + '</div>' : '') +
-      '<div class="fb-ref"><span>📖 ' + escHtml(sp.ref) + '</span><span>Main : <span class="r">' + escHtml(sp.handCode) + '</span></span></div>';
+      '<div class="fb-ref"><span>' + renderBibleReference(sp.ref) + '</span><span>Main : <span class="r">' + escHtml(sp.handCode) + '</span></span></div>';
 
     var counterEl = document.querySelector("#pfCard .counter");
     if(counterEl){
@@ -3485,7 +3523,7 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
       '<div class="fb-head">' + (ok ? '✅ Exact : ' + escHtml(q.options[q.correct]) : '❌ Bonne réponse : ' + escHtml(q.options[q.correct])) + '</div>' +
       '<div class="fb-formula">' + escHtml(q.formula) + '</div>' +
       '<p class="fb-body">' + fmtText(q.explain) + '</p>' +
-      '<div class="fb-ref"><span>📖 ' + escHtml(q.ref) + '</span></div>';
+      '<div class="fb-ref"><span>' + renderBibleReference(q.ref) + '</span></div>';
 
     document.getElementById("mathNext").hidden = false;
   }
@@ -3645,7 +3683,7 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     fb.innerHTML =
       '<div class="fb-head">' + (ok ? '✅ Bonne lecture !' : '❌ Pas tout à fait') + '</div>' +
       '<p class="fb-body">' + fmtText(q.explain) + '</p>' +
-      '<div class="fb-ref"><span>📖 ' + escHtml(q.ref) + '</span></div>';
+      '<div class="fb-ref"><span>' + renderBibleReference(q.ref) + '</span></div>';
 
     var counterEl = document.querySelector("#quizCard .counter");
     if(counterEl){
