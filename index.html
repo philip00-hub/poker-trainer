@@ -1266,22 +1266,103 @@ button.fh-orb-chip:hover{border-color:var(--gold);color:#fff}
   .kbd-tip{display:none}
 }
 footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
+
+.fh-navigation{display:grid;gap:10px}
+.fh-answer-bar{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  padding:8px;
+  background:var(--ok-bg);
+  color:var(--ok-ink);
+  border:1px solid var(--ok-bd);
+  border-radius:10px;
+}
+.fh-answer-bar[hidden]{display:none}
+.fh-answer-bar.warn{background:#FEF6DF;color:#7A5600;border-color:#D9A21B}
+.fh-answer-bar.bad{background:var(--bad-bg);color:var(--bad-ink);border-color:var(--bad-bd)}
+.fh-verdict{flex:1 1 10em;margin:0;line-height:1.25;font-weight:800}
+.fh-explanation summary{
+  cursor:pointer;
+  padding:10px 0;
+  font-weight:700;
+  color:var(--felt2);
+}
+.fh-explanation .fh-vfold-banner{margin-bottom:8px}
+#toggleHandOptions,.tab-short{display:none}
+
+@media (max-width:520px){
+  .hands-compact{gap:6px;padding-top:max(8px,env(safe-area-inset-top,0px))}
+  .hands-compact .head-top{align-items:center;flex-wrap:nowrap;gap:6px}
+  .hands-compact header h1{font-size:clamp(1.2rem,5.5vw,1.65rem)}
+  .hands-compact header h1 span{display:none}
+  .hands-compact #toggleHandOptions{
+    display:inline-block;
+    flex-shrink:0;
+    min-height:44px;
+    margin-left:auto;
+  }
+  .hands-compact:not(.show-hand-options) :is(.lede,.head-actions,.stats-bar,.leak-bar,#handFilters,.fh-navigation){
+    display:none;
+  }
+  .hands-compact.show-hand-options .head-top{flex-wrap:wrap}
+  .hands-compact .tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:3px}
+  .hands-compact .tab-btn{min-height:44px;padding:4px 2px;font-size:.94rem;letter-spacing:0}
+  .hands-compact .tab-long{display:none}
+  .hands-compact .tab-short{display:inline}
+  .hands-compact .kbd-tip{display:none}
+  #panel-hands{gap:6px}
+  #handCard{gap:8px;padding:10px}
+  #handCard .spot-title{font-size:1.12rem;scroll-margin-top:max(6px,env(safe-area-inset-top,0px))}
+  #handCard .situation{font-size:.91rem;line-height:1.36}
+  #handCard .pt-scene{padding:6px}
+  #handCard .pt-grid{gap:5px}
+  #handCard .pt-row-mid{
+    grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+    min-height:0;
+    gap:3px;
+  }
+  #handCard .pt-scene.is-hu .pt-row-mid{grid-template-columns:1fr}
+  #handCard :is(.pt-row-bot,.pt-center,.pt-seat-wrap){gap:3px}
+  #handCard .pt-seat{padding:2px 3px}
+  #handCard :is(.pt-seat-head,.pt-bet){white-space:normal}
+  #handCard .pt-bet{padding:1px 4px;max-width:100%}
+  #handCard .pt-bcard{width:24px;height:33px;font-size:.86rem}
+  #handCard .pt-hcard{width:30px;height:39px;font-size:.96rem}
+  #handCard .pt-hero{padding:4px 7px}
+  #handCard .choices{gap:5px}
+  #handCard .choice-btn{padding:5px 9px;line-height:1.25}
+  #handCard .key-hint{display:none}
+  .fh-answer-bar{
+    position:sticky;
+    bottom:0;
+    z-index:4;
+    padding-block-end:max(8px,env(safe-area-inset-bottom,0px));
+    box-shadow:0 -2px 10px rgb(27 29 26 / .18);
+  }
+  .fh-verdict{font-size:.92rem}
+  .fh-answer-bar .next-btn{min-height:44px;margin-left:0;padding:6px 9px;font-size:.96rem}
+  .fh-answer-bar .fh-next-row{gap:4px;flex:0 1 auto;margin-left:auto}
+  .fh-explanation summary{min-height:44px}
+}
 </style>
 </head>
 <body>
-<div class="page">
+<div class="page hands-compact">
   <header>
     <div class="head-top">
       <div>
         <h1>Poker Trainer <span>· Bible de Philip</span></h1>
-        <p class="lede">24 mains complètes (4 orbites) · 50 spots Preflop · Calcul mental · 40 questions Quiz</p>
+        <p class="lede" id="trainerLede">24 mains complètes (4 orbites) · 50 spots Preflop · Calcul mental · 40 questions Quiz</p>
       </div>
-      <div class="head-actions">
+      <button class="head-btn" id="toggleHandOptions" type="button" aria-expanded="false" aria-controls="trainerLede trainerActions trainerStats leakBar handFilters">Options</button>
+      <div class="head-actions" id="trainerActions">
         <button class="head-btn" id="btnDeckColors" type="button" title="Basculer entre 2 couleurs et 4 couleurs">Deck : 2 couleurs</button>
         <button class="head-btn" id="btnReset" type="button" title="Effacer scores, leaks et progression">Réinitialiser</button>
       </div>
     </div>
-    <div class="stats-bar">
+    <div class="stats-bar" id="trainerStats">
       <span class="stamp">Score : <b id="stScore">0 / 0</b> <span id="stPct"></span></span>
       <span class="stamp streak">🔥 Série : <b id="stStreak">0</b></span>
       <span class="stamp">Meilleure : <b id="stBest">0</b></span>
@@ -1291,10 +1372,10 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
   </header>
 
   <nav class="tabs" role="tablist" aria-label="Modes de pratique">
-    <button class="tab-btn active" role="tab" aria-selected="true" data-tab="hands" type="button">🃏 Mains complètes</button>
-    <button class="tab-btn" role="tab" aria-selected="false" data-tab="preflop" type="button">🎯 Charts Preflop</button>
-    <button class="tab-btn" role="tab" aria-selected="false" data-tab="math" type="button">🧮 Calcul mental</button>
-    <button class="tab-btn" role="tab" aria-selected="false" data-tab="quiz" type="button">📖 Quiz Bible</button>
+    <button class="tab-btn active" role="tab" aria-selected="true" data-tab="hands" type="button" aria-label="Mains complètes"><span class="tab-long">🃏 Mains complètes</span><span class="tab-short">Mains</span></button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="preflop" type="button" aria-label="Charts Preflop"><span class="tab-long">🎯 Charts Preflop</span><span class="tab-short">Preflop</span></button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="math" type="button" aria-label="Calcul mental"><span class="tab-long">🧮 Calcul mental</span><span class="tab-short">Calcul</span></button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="quiz" type="button" aria-label="Quiz Bible"><span class="tab-long">📖 Quiz Bible</span><span class="tab-short">Quiz</span></button>
   </nav>
 
   <!-- ONGLET 1 : MAINS COMPLÈTES (24 MAINS · 4 ORBITES) -->
@@ -2198,6 +2279,7 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     streetIdx: 0,
     streetAnswered: null,
     handHistory: [],
+    handChoiceOrder: [],
     handDone: false,
     handStoppedOnFold: false,
     handEndedByVillainFold: null,
@@ -2426,7 +2508,7 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     function cleanMd(t){ return String(t).replace(/`/g,"").replace(/\*\*/g,"").replace(/\*/g,""); }
     var lines = [
       "Voici une main complète du Poker Trainer (Bible de Philip) :",
-      "Main : " + hand.title + " (" + hand.contextLabel + " · Orbite " + (hand.orbit || 1) + "/4)",
+      "Main : " + (curStreetIdx === null ? hand.title + " · " : "") + hand.contextLabel + " · Orbite " + (hand.orbit || 1) + "/4",
       "Position Hero : " + hand.pos + " · Cartes : " + hand.hand.join(" ")
     ];
     for(var i = 0; i < playedHistory.length; i++){
@@ -2517,7 +2599,7 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
   function bindOrbitButtons(host){
     host.querySelectorAll(".fh-orb-chip[data-orb-idx]").forEach(function(btn){
       btn.addEventListener("click", function(){
-        loadHand(Number(btn.getAttribute("data-orb-idx")));
+        loadHand(Number(btn.getAttribute("data-orb-idx")), true);
       });
     });
   }
@@ -2546,12 +2628,37 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     }
   }
 
-  function loadHand(idx){
+  var compactHands = window.matchMedia("(max-width:520px)");
+
+  function setHandOptions(isOpen){
+    document.querySelector(".page").classList.toggle("show-hand-options", isOpen);
+    document.getElementById("toggleHandOptions").setAttribute("aria-expanded", String(isOpen));
+  }
+
+  function focusHandDecision(){
+    var heading = document.getElementById("fhDecision");
+    if(!heading) return;
+    heading.focus({preventScroll:true});
+    if(compactHands.matches) heading.scrollIntoView({block:"start", behavior:"instant"});
+  }
+
+  function advanceHandStreet(){
+    state.streetIdx++;
+    state.streetAnswered = null;
+    renderHand();
+    focusHandDecision();
+  }
+
+  function loadHand(idx, moveFocus){
     if(!state.handList.length){
       renderHand();
       return;
     }
     state.handIdx = ((idx % state.handList.length) + state.handList.length) % state.handList.length;
+    state.handChoiceOrder = state.handList[state.handIdx].streets.map(function(street){
+      return shuffle(street.options.map(function(option, idx){ return idx; }));
+    });
+    setHandOptions(false);
     state.streetIdx = 0;
     state.streetAnswered = null;
     state.handHistory = [];
@@ -2559,6 +2666,7 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     state.handStoppedOnFold = false;
     state.handEndedByVillainFold = null;
     renderHand();
+    if(moveFocus) focusHandDecision();
   }
 
   function renderHandBreadcrumbs(hand){
@@ -2687,7 +2795,7 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
         renderOrbitBar(hand) +
         renderHandMeta(hand) +
         renderHandBreadcrumbs(hand) +
-        '<h2 class="spot-title">' + fmtText(hand.title) + '</h2>' +
+        '<h2 class="spot-title" id="fhDecision" tabindex="-1">' + fmtText(hand.title) + '</h2>' +
         renderPokerTable(lastTable) +
         '<div class="done-box" style="padding:6px 0 4px">' +
           '<h2>' + doneTitle + '</h2>' +
@@ -2706,16 +2814,16 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
 
       bindOrbitButtons(host);
       document.getElementById("fhSelect").addEventListener("change", function(e){
-        loadHand(Number(e.target.value));
+        loadHand(Number(e.target.value), true);
       });
       document.getElementById("fhCopy").addEventListener("click", function(e){
         copyText(buildFullHandAiPrompt(hand, state.handHistory, null, null), e.currentTarget);
       });
       document.getElementById("fhReplay").addEventListener("click", function(){
-        loadHand(state.handIdx);
+        loadHand(state.handIdx, true);
       });
       document.getElementById("fhNextHand").addEventListener("click", function(){
-        loadHand(state.handIdx + 1);
+        loadHand(state.handIdx + 1, true);
       });
       return;
     }
@@ -2727,33 +2835,39 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     }
 
     var html =
-      renderOrbitBar(hand) +
-      renderHandMeta(hand) +
-      renderHandBreadcrumbs(hand) +
-      '<h2 class="spot-title">' + fmtText(hand.title) + '</h2>' +
-      (prevRecaps.length ? '<div class="fh-history"><strong>Résumé :</strong> ' + fmtText(prevRecaps.join(" · ")) + '</div>' : '') +
+      '<div class="fh-navigation">' +
+        renderOrbitBar(hand) + renderHandMeta(hand) + renderHandBreadcrumbs(hand) +
+        (prevRecaps.length ? '<div class="fh-history"><strong>Résumé :</strong> ' + fmtText(prevRecaps.join(" · ")) + '</div>' : '') +
+      '</div>' +
+      '<h2 class="spot-title" id="fhDecision" tabindex="-1">' + escHtml(st.name) + ' · Main ' + (state.handIdx + 1) + ' / ' + state.handList.length + '</h2>' +
       renderPokerTable(st.table) +
       '<p class="situation">' + fmtText(st.prompt) + '</p>' +
       '<div class="choices" id="fhChoices">' +
-        st.options.map(function(opt, idx){
-          return '<button class="choice-btn" data-idx="' + idx + '" type="button">' +
-            '<span class="key-hint">' + (idx + 1) + '</span>' +
-            '<span>' + fmtText(opt.label) + '</span>' +
+        state.handChoiceOrder[state.streetIdx].map(function(optIdx, displayIdx){
+          return '<button class="choice-btn" data-idx="' + optIdx + '" type="button">' +
+            '<span class="key-hint" aria-hidden="true">' + (displayIdx + 1) + '</span>' +
+            '<span>' + fmtText(st.options[optIdx].label) + '</span>' +
           '</button>';
         }).join("") +
       '</div>' +
-      '<div id="fhVfoldSlot"></div>' +
-      '<div class="feedback" id="fhFb"></div>' +
+      '<div class="fh-answer-bar" id="fhAnswerBar" hidden>' +
+        '<p class="fh-verdict" id="fhVerdict" tabindex="-1"></p>' +
+        '<div class="fh-next-row" id="fhNextRow"></div>' +
+      '</div>' +
+      '<details class="fh-explanation" id="fhExplanation" hidden>' +
+        '<summary>Pourquoi?</summary>' +
+        '<div id="fhVfoldSlot"></div>' +
+        '<div class="feedback" id="fhFb"></div>' +
+      '</details>' +
       '<div class="card-foot">' +
         '<button class="copy-btn" id="fhCopy" type="button">📋 Copier toute cette main pour questionner l\'IA</button>' +
-        '<div class="fh-next-row" id="fhNextRow" hidden></div>' +
       '</div>';
 
     host.innerHTML = html;
 
     bindOrbitButtons(host);
     document.getElementById("fhSelect").addEventListener("change", function(e){
-      loadHand(Number(e.target.value));
+      loadHand(Number(e.target.value), true);
     });
 
     host.querySelectorAll("#fhChoices .choice-btn").forEach(function(btn){
@@ -2772,6 +2886,7 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     var hand = state.handList[state.handIdx];
     var st = hand.streets[state.streetIdx];
     var opt = st.options[idx];
+    setHandOptions(false);
     state.streetAnswered = idx;
 
     var verdict = getVerdict(opt);
@@ -2790,11 +2905,12 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     for(var m = 0; m < st.options.length; m++){
       if(getVerdict(st.options[m]) === "best"){ bestIdx = m; break; }
     }
-    document.querySelectorAll("#fhChoices .choice-btn").forEach(function(b, i){
+    document.querySelectorAll("#fhChoices .choice-btn").forEach(function(b){
+      var optionIdx = Number(b.getAttribute("data-idx"));
       b.disabled = true;
-      if(i === bestIdx){
+      if(optionIdx === bestIdx){
         b.classList.add("correct");
-      } else if(i === idx){
+      } else if(optionIdx === idx){
         b.classList.add(isWarn ? "warn-pick" : "wrong");
       } else {
         b.classList.add("dimmed");
@@ -2841,10 +2957,18 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
 
     /* Rétroaction détaillée : Bien / ⚠️ Attention / Pourquoi + badge Leak */
     var fb = document.getElementById("fhFb");
-    fb.className = "feedback show " + (isBest ? "ok" : (isWarn ? "warn" : "bad"));
+    var feedbackClass = isBest ? "ok" : (isWarn ? "warn" : "bad");
+    fb.className = "feedback show " + feedbackClass;
     var verdictHead = isBest
-      ? "✅ Excellent choix !"
-      : (isWarn ? "🟡 Jouable / discutable — Meilleure ligne : " + escHtml(st.options[bestIdx].label) : "❌ Erreur — La Bible recommande : " + escHtml(st.options[bestIdx].label));
+      ? "✅ Bon choix" + (vfold ? " · Vilain fold" : "")
+      : (isWarn ? "🟡 Jouable" : "❌ Erreur") + " · Ligne Bible : " + fmtText(st.options[bestIdx].label);
+    var answerBar = document.getElementById("fhAnswerBar");
+    answerBar.classList.add(feedbackClass);
+    var verdictLabel = document.getElementById("fhVerdict");
+    verdictLabel.innerHTML = verdictHead;
+    var explanation = document.getElementById("fhExplanation");
+    explanation.hidden = false;
+    explanation.open = !compactHands.matches;
 
     var leakHtml = opt.leak && LEAK_NAMES[opt.leak]
       ? '<span class="fh-leak-badge">⚠️ ' + escHtml(LEAK_NAMES[opt.leak]) + '</span>'
@@ -2860,7 +2984,6 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     var attentionText = opt.attention || opt.moinsBien || "";
 
     fb.innerHTML =
-      '<div class="fb-head">' + verdictHead + '</div>' +
       leakHtml +
       '<div class="fh-parts">' +
         '<div class="fh-part p-good"><span class="fh-part-h">✅ Ce qui est bien</span>' + fmtText(opt.bien) + '</div>' +
@@ -2872,7 +2995,6 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
 
     /* Boutons de suite intelligents */
     var nextRow = document.getElementById("fhNextRow");
-    nextRow.hidden = false;
 
     if(vfold){
       nextRow.innerHTML =
@@ -2881,9 +3003,10 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
       document.getElementById("fhFinish").addEventListener("click", function(){
         state.handDone = true;
         renderHand();
+        focusHandDecision();
       });
       document.getElementById("fhNextHandDirect").addEventListener("click", function(){
-        loadHand(state.handIdx + 1);
+        loadHand(state.handIdx + 1, true);
       });
     } else if(hasNext && isGoodFold && isBest){
       var nextName = hand.streets[state.streetIdx + 1].name;
@@ -2895,21 +3018,14 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
         state.handStoppedOnFold = true;
         finalizeHandStatus(hand);
         renderHand();
+        focusHandDecision();
       });
-      document.getElementById("fhExploreFold").addEventListener("click", function(){
-        state.streetIdx++;
-        state.streetAnswered = null;
-        renderHand();
-      });
+      document.getElementById("fhExploreFold").addEventListener("click", advanceHandStreet);
     } else if(hasNext){
       var nextStName = hand.streets[state.streetIdx + 1].name;
       var article = nextStName === "Flop" ? "au Flop" : (nextStName === "Turn" ? "à la Turn" : "à la River");
       nextRow.innerHTML = '<button class="next-btn" id="fhNextStreet" type="button">Passer ' + article + ' →</button>';
-      document.getElementById("fhNextStreet").addEventListener("click", function(){
-        state.streetIdx++;
-        state.streetAnswered = null;
-        renderHand();
-      });
+      document.getElementById("fhNextStreet").addEventListener("click", advanceHandStreet);
     } else {
       nextRow.innerHTML =
         '<button class="next-btn secondary" id="fhFinish" type="button">Voir le bilan de la main</button>' +
@@ -2917,11 +3033,14 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
       document.getElementById("fhFinish").addEventListener("click", function(){
         state.handDone = true;
         renderHand();
+        focusHandDecision();
       });
       document.getElementById("fhNextHandDirect").addEventListener("click", function(){
-        loadHand(state.handIdx + 1);
+        loadHand(state.handIdx + 1, true);
       });
     }
+    answerBar.hidden = false;
+    verdictLabel.focus({preventScroll:true});
   }
 
   /* =========================================================
@@ -3331,10 +3450,15 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     });
   }
 
+  document.getElementById("toggleHandOptions").addEventListener("click", function(e){
+    setHandOptions(e.currentTarget.getAttribute("aria-expanded") === "false");
+  });
+
   document.querySelectorAll(".tab-btn").forEach(function(btn){
     btn.addEventListener("click", function(){
       var tab = btn.getAttribute("data-tab");
       state.tab = tab;
+      document.querySelector(".page").classList.toggle("hands-compact", tab === "hands");
       document.querySelectorAll(".tab-btn").forEach(function(b){
         var active = b.getAttribute("data-tab") === tab;
         b.classList.toggle("active", active);
@@ -3351,6 +3475,7 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
       var f = p.getAttribute("data-f");
       selectFilterPill("#handFilters", f);
       initHandsList(f);
+      focusHandDecision();
     });
   });
 
@@ -3416,10 +3541,8 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
     if(["1","2","3","4"].indexOf(e.key) !== -1){
       var idx = Number(e.key) - 1;
       if(state.tab === "hands" && !state.handDone && state.streetAnswered === null && state.handList.length){
-        var curH = state.handList[state.handIdx];
-        if(curH && curH.streets[state.streetIdx] && idx < curH.streets[state.streetIdx].options.length){
-          answerHandStreet(idx);
-        }
+        var choiceOrder = state.handChoiceOrder[state.streetIdx];
+        if(idx < choiceOrder.length) answerHandStreet(choiceOrder[idx]);
       } else if(state.tab === "preflop" && state.pfAnswered === null && state.pfIdx < state.pfDeck.length){
         if(idx < state.pfDeck[state.pfIdx].options.length) answerPreflop(idx);
       } else if(state.tab === "math" && state.mathAnswered === null && state.mathCurrent){
@@ -3429,6 +3552,7 @@ footer{margin-top:4px;font-size:.8rem;color:var(--on-felt-m);text-align:center}
       }
     } else if(e.key === "Enter" || e.key === "ArrowRight"){
       if(state.tab === "hands"){
+        if(e.key === "Enter" && e.target.closest && e.target.closest("button, summary, a")) return;
         if(state.handDone){
           e.preventDefault();
           var bnh = document.getElementById("fhNextHand");
