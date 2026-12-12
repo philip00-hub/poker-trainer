@@ -557,7 +557,7 @@
       },
       options: ["Fold", "Call", "3-bet (4–5x)"],
       correct: 1,
-      rule: "BB contre un open serré du LJ : la chart ne 3-bet en pur que `QQ+` (`JJ` est mixte), et joue **`TT` en call pur**.",
+      rule: "Face à l’open du LJ, la chart Upswing joue **`TT` en call pur**. `QQ+`, `AKs` et `AKo` sont des 3-bets purs. `JJ` mixe 3-bet et call.",
       nuance: "Erreur fréquente : 3-bet `TT` OOP contre UTG/LJ t'isole contre le haut d'une range serrée. Le call garde ses mains dominées en jeu.",
       micros: "Erreur fréquente : 3-bet `TT` OOP contre UTG/LJ t'isole contre le haut d'une range serrée. Le call garde ses mains dominées en jeu.",
       ref: "Ch. 2 · Preflop, sections 10 et 16"
@@ -591,8 +591,8 @@
       options: ["Fold", "Call", "3-bet (4–5x)"],
       correct: 1,
       rule: "BB contre CO (open 2,5bb) : tu paies 1,5bb pour un pot final de 5,5bb (27 % d'equity requise), tu fermes l'action et `K8s` est un **call pur**.",
-      nuance: "Même les bons joueurs défendent souvent trop serré en BB ; avec le rake des micros, privilégie justement tes mains suited comme `K8s`.",
-      micros: "Même les bons joueurs défendent souvent trop serré en BB ; avec le rake des micros, privilégie justement tes mains suited comme `K8s`.",
+      nuance: "Avec un rake élevé aux micros, resserre tes calls marginaux en BB. Les mains suited comme `K8s` gardent en général une meilleure jouabilité que les offsuits comparables.",
+      micros: "Avec un rake élevé aux micros, resserre tes calls marginaux en BB. Les mains suited comme `K8s` gardent en général une meilleure jouabilité que les offsuits comparables.",
       ref: "Ch. 2 · Preflop, section 10"
     },
 
@@ -1468,7 +1468,7 @@
       },
       options: ["Fold", "Call", "3-bet (4–5x)"],
       correct: 0,
-      rule: "BB contre le LJ (défense totale ~26–28 % seulement) : en offsuit, on ne défend que `AQo`, `KQo`, `AJo`, `KJo`, `ATo` (et `QJo` mixte). **`K9o` est un fold pur** (il n'entre en call qu'au BTN).",
+      rule: "Face au LJ, **`K9o` est un fold pur**. La chart call `AQo`, `KQo`, `AJo`, `KJo` et `ATo`, mixe call et fold avec `QJo` et 3-bet `AKo` en pur. Dans la grille Upswing sans fréquences, `K9o` se call face au BTN et face à la SB.",
       nuance: "Même avec un bon prix en BB, un offsuit dominé OOP contre une range EP serrée réalise très mal son equity et crée de lourdes reverse implied odds.",
       micros: "Même avec un bon prix en BB, un offsuit dominé OOP contre une range EP serrée réalise très mal son equity et crée de lourdes reverse implied odds.",
       ref: "Ch. 2 · Preflop, section 10"
@@ -1502,8 +1502,8 @@
       options: ["Fold", "Call", "3-bet (4–5x)"],
       correct: 2,
       rule: "Seuils des paires en 3-bet pur de la BB (charts Upswing) : `QQ+` vs LJ/HJ, **`JJ+` vs CO** (`TT` mixte), et `TT+` vs BTN/SB. Contre le CO, `JJ` est un **3-bet pur**.",
-      nuance: "Taille OOP de la BB : 4 à 5x l'open (10 à 12bb). Tu prends de la value sur son open large (22–29 %) et tu nies l'equity de ses overcards.",
-      micros: "Taille OOP de la BB : 4 à 5x l'open (10 à 12bb). Tu prends de la value sur son open large (22–29 %) et tu nies l'equity de ses overcards.",
+      nuance: "Taille OOP de la BB, 4 à 5x l’open, soit 10 à 12,5 bb contre 2,5 bb. Tu prends de la value sur son open large (22 à 29 %) et tu nies l’equity de ses overcards quand elles foldent.",
+      micros: "Taille OOP de la BB, 4 à 5x l’open, soit 10 à 12,5 bb contre 2,5 bb. Tu prends de la value sur son open large (22 à 29 %) et tu nies l’equity de ses overcards quand elles foldent.",
       ref: "Ch. 2 · Preflop, sections 10, 15 et 16"
     },
     {
@@ -1567,7 +1567,7 @@
       },
       options: ["Fold", "Call (2bb)", "3-bet (4–5x)"],
       correct: 0,
-      rule: "Déjà borderline contre 2,5bb, `Q9o` devient un **fold net** face à un open de **3bb** : tu paies 2bb pour 6,5bb (**31 % d'equity requise**), et ta défense chute de 44 % à **31 %** — on resserre d'abord les offsuits.",
+      rule: "À 2,5 bb, `Q9o` mixe call et fold chez Upswing et se call en pur dans *GTO Gems*. Dans la grille *GTO Gems* à 3 bb, **`Q9o` fold** et la défense totale passe de 44 % à 31 %. Ici, tu paies 2 bb pour un pot final de 6,5 bb, soit environ **31 % avant rake**.",
       nuance: "Plus l'open est gros, plus tu resserres tes calls offsuits (les suited gardent mieux leur jouabilité) et plus une grande part de ta défense passe en 3-bet.",
       micros: "Plus l'open est gros, plus tu resserres tes calls offsuits (les suited gardent mieux leur jouabilité) et plus une grande part de ta défense passe en 3-bet.",
       ref: "Ch. 2 · Preflop, sections 3 et 10"
@@ -1600,7 +1600,7 @@
       },
       options: ["Fold", "Call (2bb)", "3-bet (9,5bb)"],
       correct: 2,
-      rule: "BB contre l'open de la SB : **`TT+` est un 3-bet pur** dans les deux charts Upswing (`99` et `88` sont mixtes, `77-` en call). En position contre la SB, taille standard : **9,5bb (~3x)**.",
+      rule: "En BB contre la SB, **`TT+` est un 3-bet pur** dans les deux charts Upswing. `99` et `88` mixent 3-bet et call. Avec `77`, la grille à fréquences mixe **22 % de 3-bet et 78 % de call**. La grille sans fréquences joue call pur. En position, le repère est **9,5 bb**.",
       nuance: "Contre la range la plus large de la table (38–48 %), `TT` en position est une main premium qui veut bâtir le pot tout de suite.",
       micros: "Contre la range la plus large de la table (38–48 %), `TT` en position est une main premium qui veut bâtir le pot tout de suite.",
       ref: "Ch. 2 · Preflop, sections 9, 15 et 16"
