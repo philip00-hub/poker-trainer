@@ -390,9 +390,9 @@
       },
       options: ["Fold", "Call", "4-bet (25bb)"],
       correct: 2,
-      rule: "`AQs` est un call face au 3-bet dans presque tous les spots, **sauf SB contre BB** où `AQs` et `TT` sont des **4-bets purs** (taille OOP : ~25bb, soit ~2,6x).",
-      nuance: "En guerre des blinds, les ranges sont beaucoup plus larges. Reviens au call seulement contre une BB très serrée (≤ 5 %).",
-      micros: "En guerre des blinds, les ranges sont beaucoup plus larges. Reviens au call seulement contre une BB très serrée (≤ 5 %).",
+      rule: "En SB contre une BB standard, la chart Upswing joue `AQs` et `TT` en **4-bet pur**. Ici, 25 bb font environ 2,6× le 3-bet.",
+      nuance: "Un taux global autour de 5 % est un indice de range serrée. Regarde comment la BB joue face à tes opens de SB, le nombre d’occasions derrière la stat et le sizing avant d’ajuster ta défense.",
+      micros: "Un taux global autour de 5 % est un indice de range serrée. Regarde comment la BB joue face à tes opens de SB, le nombre d’occasions derrière la stat et le sizing avant d’ajuster ta défense.",
       ref: "Ch. 2 · Preflop, sections 9, 20 et 22"
     },
     {
@@ -422,9 +422,9 @@
       },
       options: ["Fold", "Call", "4-bet (2,5–2,8x)"],
       correct: 0,
-      rule: "Face à un 3-bet du CO après ton open au HJ (ou au LJ), `AJo` est un **fold pur**. Tu joueras hors position dominé par `AK`, `AQ` et `JJ+`.",
-      nuance: "Directement lié à ton **leak #1** : hors position face au 3-bet, c'est 4-bet ou fold sauf ta courte liste de calls (`AQs`, `KQs`, `TT`…).",
-      micros: "Directement lié à ton **leak #1** : hors position face au 3-bet, c'est 4-bet ou fold sauf ta courte liste de calls (`AQs`, `KQs`, `TT`…).",
+      rule: "La chart Upswing joue `AJo` en **fold pur** après ton open au HJ face au 3-bet du CO. Hors position, tu risques notamment d’être dominé par `AK` ou `AQ`.",
+      nuance: "Pour travailler ton **leak #1**, pars de la chart pour ces deux positions, puis ajuste au prix, à la range adverse et à l’equity que tu peux réaliser. Ici, `AQs` call, tandis que `KQs` et `TT` mixent call et 4-bet.",
+      micros: "Pour travailler ton **leak #1**, pars de la chart pour ces deux positions, puis ajuste au prix, à la range adverse et à l’equity que tu peux réaliser. Ici, `AQs` call, tandis que `KQs` et `TT` mixent call et 4-bet.",
       ref: "Ch. 2 · Preflop, sections 19 et 20"
     },
     {
@@ -1106,9 +1106,9 @@
       },
       options: ["Fold", "Call", "4-bet (2,5–2,8x)"],
       correct: 2,
-      rule: "Fin de parole contre fin de parole à 100bb (CO vs BTN) : **`AKo` est un 4-bet pur** sur la chart Upswing et chez Splitsuit (`AKo` profite plus du 4-bet qu'`AKs` OOP).",
-      nuance: "Contre un nit (≤ 5 % de 3-bet) ou à 120bb+ deep, tu peux revenir au flat ; contre un reg standard à 100bb, 4-bet et call le shove.",
-      micros: "Contre un nit (≤ 5 % de 3-bet) ou à 120bb+ deep, tu peux revenir au flat ; contre un reg standard à 100bb, 4-bet et call le shove.",
+      rule: "À 100 bb, en CO contre un BTN actif, la chart Upswing joue `AKo` en **4-bet pur**. Ta Bible privilégie le 4-bet dans ce spot. Si tu mixes avec `AK`, elle reprend le repère de Splitsuit : 4-bet plutôt `AKo` et call plutôt `AKs`.",
+      nuance: "Contre un BTN dont la range est serrée dans ce spot, le call se défend si le prix et la réalisation d’equity le justifient. À 120 bb ou plus, ta Bible privilégie le call avec `AK` la plupart du temps. À 100 bb contre un reg standard dans ce spot, elle retient le 4-bet suivi d’un call du shove.",
+      micros: "Contre un BTN dont la range est serrée dans ce spot, le call se défend si le prix et la réalisation d’equity le justifient. À 120 bb ou plus, ta Bible privilégie le call avec `AK` la plupart du temps. À 100 bb contre un reg standard dans ce spot, elle retient le 4-bet suivi d’un call du shove.",
       ref: "Ch. 2 · Preflop, sections 20 et 22"
     },
     {
@@ -1170,9 +1170,9 @@
       },
       options: ["Fold", "Call", "4-bet (2,2–2,3x)"],
       correct: 1,
-      rule: "BTN contre le 3-bet de la BB : en position, **`A9s` est un call pur** sur la chart Upswing (le seuil limite `Axs` au BTN descend jusqu'à `A7s` en call/4-bet).",
-      nuance: "En position contre la BB (range de 3-bet polarisée), tu calls plus large qu'OOP ; contre un nit à ≤ 5 % de 3-bet, tu peux toutefois folder `A9s`.",
-      micros: "En position contre la BB (range de 3-bet polarisée), tu calls plus large qu'OOP ; contre un nit à ≤ 5 % de 3-bet, tu peux toutefois folder `A9s`.",
+      rule: "La chart Upswing joue `A9s` en **call pur** au BTN face à la BB. Ici, tu as 8,5 bb à payer pour un pot final de 22,5 bb, dont 0,5 bb de SB, soit **37,8 % avant rake**.",
+      nuance: "Pour le même open à 2,5 bb, la Bible donne **32,3 %** contre un 3-bet à 7,5 bb. À 11 bb, tiens compte du prix plus élevé, de la range que tu attribues à la BB et de l’equity que tu peux réaliser en position.",
+      micros: "Pour le même open à 2,5 bb, la Bible donne **32,3 %** contre un 3-bet à 7,5 bb. À 11 bb, tiens compte du prix plus élevé, de la range que tu attribues à la BB et de l’equity que tu peux réaliser en position.",
       ref: "Ch. 2 · Preflop, sections 19 et 20"
     },
     {
@@ -1202,9 +1202,9 @@
       },
       options: ["Fold", "Call", "4-bet (25bb)"],
       correct: 2,
-      rule: "Partout ailleurs `TT` call face au 3-bet, **sauf SB contre BB** où **`TT` et `AQs` sont des 4-bets purs** (la BB 3-bet ~19 % en guerre des blinds).",
-      nuance: "Garde la taille OOP de 25bb (~2,6x). Contre une BB nit des micros qui ne 3-bet presque jamais, reviens simplement au call.",
-      micros: "Garde la taille OOP de 25bb (~2,6x). Contre une BB nit des micros qui ne 3-bet presque jamais, reviens simplement au call.",
+      rule: "Sur la chart Upswing, en SB contre BB, `TT` et `AQs` sont des **4-bets purs**. Avec `TT`, la chart mixe call et 4-bet dans d’autres spots, dont CO contre BTN, HJ contre CO et BTN contre SB.",
+      nuance: "Le 4-bet à 25 bb fait environ 2,6× le 3-bet. Le 19 % est un repère de la chart à fréquences BB contre SB. Contre une BB très serrée dans ce spot, réévalue sa range, le prix du call et l’equity que tu peux réaliser hors position.",
+      micros: "Le 4-bet à 25 bb fait environ 2,6× le 3-bet. Le 19 % est un repère de la chart à fréquences BB contre SB. Contre une BB très serrée dans ce spot, réévalue sa range, le prix du call et l’equity que tu peux réaliser hors position.",
       ref: "Ch. 2 · Preflop, sections 9, 20 et 27"
     },
     {
@@ -1234,9 +1234,9 @@
       },
       options: ["Fold", "Call", "4-bet (20bb)"],
       correct: 1,
-      rule: "Contre un joueur standard ou tight aux micros et en live, ta Bible recommande de **caller le 3-bet avec `JJ`** : face à un 5-bet typique du pool (`QQ+`, `AK`), `JJ` n'a que ~36 % pour ~39 % requis.",
-      nuance: "La chart Upswing 4-bet `JJ` en pur contre un reg agressif qui 3-bet très large au BTN ; le call est l'exploit retenu pour les micros et le live.",
-      micros: "La chart Upswing 4-bet `JJ` en pur contre un reg agressif qui 3-bet très large au BTN ; le call est l'exploit retenu pour les micros et le live.",
+      rule: "Contre ce BTN standard des micros, ta Bible retient le **call** avec `JJ`. Si tu 4-bet à 20 bb et que le BTN shove 100 bb, il te reste 80 bb à payer pour un pot final de 201,5 bb, soit **39,7 % avant rake**. `JJ` a environ 36 % contre `QQ+` et `AK`.",
+      nuance: "La chart Upswing joue `JJ` en 4-bet pur en CO contre BTN. Ta Bible retient le 4-bet suivi d’un call du shove avec `JJ` contre un BTN qui 3-bet très large dans ce spot. Contre un joueur standard ou serré aux micros ou en live, elle privilégie le call du 3-bet.",
+      micros: "La chart Upswing joue `JJ` en 4-bet pur en CO contre BTN. Ta Bible retient le 4-bet suivi d’un call du shove avec `JJ` contre un BTN qui 3-bet très large dans ce spot. Contre un joueur standard ou serré aux micros ou en live, elle privilégie le call du 3-bet.",
       ref: "Ch. 2 · Preflop, sections 20 et 27"
     },
 
